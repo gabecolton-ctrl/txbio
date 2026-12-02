@@ -1662,3 +1662,16 @@ html.season-autumn .egg-hint { color: #f2c14e; }
 /* Home page star opens the buy-one-get-one R-3 (js/star-fx.js) */
 .hero-mark > svg.is-deal-link { cursor: pointer; }
 .hero-mark > svg.is-deal-link:focus-visible { outline: 2px solid var(--mint); outline-offset: 6px; border-radius: 12px; }
+#deal-pop { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgba(5, 8, 9, 0); transition: background-color 0.3s ease; }
+#deal-pop.is-open { background: rgba(5, 8, 9, 0.72); }
+.deal-card { width: 100%; max-width: 400px; text-align: center; background: var(--surface); border: 1px solid var(--mint); border-radius: var(--radius); padding: 28px 24px 22px; box-shadow: 0 0 60px rgba(126, 226, 200, 0.18); transform: scale(0.85) translateY(12px); opacity: 0; transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s ease; }
+#deal-pop.is-open .deal-card { transform: none; opacity: 1; }
+.deal-badge { width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; background: var(--mint); color: #08110f; display: grid; place-content: center; line-height: 1.05; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; transform: rotate(-8deg); }
+.deal-badge strong { font-size: 1.35rem; letter-spacing: 0.02em; }
+.deal-card h2 { margin: 16px 0 8px; font-size: 1.45rem; text-wrap: balance; }
+.deal-card p { color: var(--muted); margin: 0 0 18px; }
+.deal-actions { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.deal-actions .btn { width: 100%; margin: 0; }
+.deal-close { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 6px 10px; }
+.deal-close:hover { color: var(--frost, inherit); }
+@media (prefers-reduced-motion: reduce) { .deal-card, #deal-pop { transition: none; } }
