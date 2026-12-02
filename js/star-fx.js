@@ -260,18 +260,43 @@
       setTimeout(init, document.documentElement.classList.contains('entry-open') ? 2600 : 2400);
     })();
   }
-  // ---------- Tap the star: the buy-one-get-one R-3 (retatrutide) ----------
-  // A single tap opens the R-3 page after the star's wiggle. Two or more quick
-  // taps are left to the seasonal easter egg, so it still works in season.
-  // Works with reduced motion too (no wiggle, just the link).
+  // ---------- Tap the star: a pop-up for the buy-one-get-one R-3 (Reta) ----------
+  // A single tap shows the pop-up after the star's wiggle. In an easter-egg
+  // season, two or more quick taps are left to the egg. Works with reduced
+  // motion too (no wiggle, just the pop-up).
   var DEAL_URL = 'products/r-3.html';
+  function dealPopup() {
+    if (document.getElementById('deal-pop')) return;
+    var box = document.createElement('div');
+    box.id = 'deal-pop';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'deal-title');
+    box.innerHTML = '<div class="deal-card">' +
+      '<div class="deal-badge" aria-hidden="true"><span>BUY 1</span><strong>GET 1</strong><span>FREE</span></div>' +
+      '<h2 id="deal-title">R-3 (Reta) is buy one, get one free</h2>' +
+      '<p>Add two to your cart and the second one is free. It comes off automatically at checkout, no code needed.</p>' +
+      '<div class="deal-actions"><a href="' + DEAL_URL + '" class="btn" id="deal-shop">Shop R-3</a>' +
+      '<button type="button" class="deal-close" id="deal-close">Maybe later</button></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function () { box.classList.add('is-open'); });
+    function close() {
+      box.classList.remove('is-open');
+      document.removeEventListener('keydown', onKey);
+      setTimeout(function () { box.remove(); }, 300);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    box.querySelector('#deal-close').addEventListener('click', close);
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.addEventListener('keydown', onKey);
+    box.querySelector('#deal-shop').focus();
+  }
   function dealLink() {
     var svg = document.querySelector('.hero-mark > svg');
     if (!svg) return;
     svg.classList.add('is-deal-link');
-    svg.setAttribute('role', 'link');
+    svg.setAttribute('role', 'button');
     svg.setAttribute('tabindex', '0');
-    svg.setAttribute('aria-label', 'Buy one, get one R-3: open the R-3 page');
+    svg.setAttribute('aria-label', 'Buy one, get one R-3');
     var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = 'Buy one, get one R-3';
     svg.insertBefore(title, svg.firstChild);
@@ -283,11 +308,11 @@
       timer = setTimeout(function () {
         var go = !egg || taps === 1;
         taps = 0;
-        if (go && !document.getElementById('egg-prize')) location.href = DEAL_URL;
-      }, egg ? 900 : 450);
+        if (go && !document.getElementById('egg-prize')) dealPopup();
+      }, egg ? 900 : 350);
     });
     svg.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.href = DEAL_URL; }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dealPopup(); }
     });
   }
 
