@@ -260,5 +260,37 @@
       setTimeout(init, document.documentElement.classList.contains('entry-open') ? 2600 : 2400);
     })();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // ---------- Tap the star: the buy-one-get-one R-3 (retatrutide) ----------
+  // A single tap opens the R-3 page after the star's wiggle. Two or more quick
+  // taps are left to the seasonal easter egg, so it still works in season.
+  // Works with reduced motion too (no wiggle, just the link).
+  var DEAL_URL = 'products/r-3.html';
+  function dealLink() {
+    var svg = document.querySelector('.hero-mark > svg');
+    if (!svg) return;
+    svg.classList.add('is-deal-link');
+    svg.setAttribute('role', 'link');
+    svg.setAttribute('tabindex', '0');
+    svg.setAttribute('aria-label', 'Buy one, get one R-3: open the R-3 page');
+    var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = 'Buy one, get one R-3';
+    svg.insertBefore(title, svg.firstChild);
+    var taps = 0, timer = null;
+    svg.addEventListener('click', function () {
+      taps++;
+      clearTimeout(timer);
+      var egg = !!document.querySelector('.egg-hint');
+      timer = setTimeout(function () {
+        var go = !egg || taps === 1;
+        taps = 0;
+        if (go && !document.getElementById('egg-prize')) location.href = DEAL_URL;
+      }, egg ? 900 : 450);
+    });
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.href = DEAL_URL; }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); dealLink(); });
+  else { start(); dealLink(); }
 })();
