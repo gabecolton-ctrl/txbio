@@ -1658,3 +1658,7 @@ html.season-autumn .egg-hint { color: #f2c14e; }
 .addon-banner .btn-outline-light { margin: 0; }
 .addon-hint { font-size: 0.85rem; color: var(--text-light); margin: 6px 0 0; }
 .addon-badge { background: #fef3c7; color: #78350f; }
+
+/* Home page star opens the buy-one-get-one R-3 (js/star-fx.js) */
+.hero-mark > svg.is-deal-link { cursor: pointer; }
+.hero-mark > svg.is-deal-link:focus-visible { outline: 2px solid var(--mint); outline-offset: 6px; border-radius: 12px; }
