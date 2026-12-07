@@ -1675,3 +1675,27 @@ html.season-autumn .egg-hint { color: #f2c14e; }
 .deal-close { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 6px 10px; }
 .deal-close:hover { color: var(--frost, inherit); }
 @media (prefers-reduced-motion: reduce) { .deal-card, #deal-pop { transition: none; } }
+
+/* ---------- Christmas (html.season-christmas, Dec 1–26; preview ?season=christmas) ---------- */
+html.season-christmas { --xmas-gold: #f5c542; --xmas-red: #e0464b; --xmas-green: #3fbf7f; }
+html.season-christmas .hero-mark .bond, html.season-christmas .entry-mark .bond { stroke: var(--xmas-gold); opacity: 0.6; }
+html.season-christmas .hero-mark .node, html.season-christmas .entry-mark .node { fill: var(--xmas-gold); }
+html.season-christmas .hero-mark .node:nth-of-type(2n), html.season-christmas .entry-mark .node:nth-of-type(2n) { fill: var(--xmas-red); }
+html.season-christmas .hero-mark .node:nth-of-type(3n), html.season-christmas .entry-mark .node:nth-of-type(3n) { fill: var(--xmas-green); }
+html.season-christmas .hero-mark .ring, html.season-christmas .entry-mark .ring { stroke: var(--xmas-gold); }
+html.season-christmas .hero-mark .halo, html.season-christmas .entry-mark .halo { fill: #ffd76a; }
+html.season-christmas .hero-mark > svg, html.season-christmas .entry-mark svg { filter: drop-shadow(0 0 26px rgba(245, 197, 66, 0.35)); }
+html.season-christmas:not(.hero-paused) .hero-mark .halo { animation: xmas-twinkle 2.6s ease-in-out infinite; }
+html.season-christmas:not(.hero-paused) .hero-mark .halo:nth-of-type(2n) { animation-delay: -0.9s; }
+html.season-christmas:not(.hero-paused) .hero-mark .halo:nth-of-type(3n) { animation-delay: -1.7s; }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 0.08; } 50% { opacity: 0.26; } }
+html.season-christmas header .logo-icon { filter: hue-rotate(-120deg) saturate(1.4) brightness(1.1); }
+.hero-mark.has-snow { position: relative; }
+.snowflake { position: absolute; top: -6%; border-radius: 50%; background: #fff; pointer-events: none; z-index: 0;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6); animation-name: snow-fall, snow-sway; animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+@keyframes snow-fall { from { top: -6%; } to { top: 104%; } }
+@keyframes snow-sway { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+.deal-card.is-christmas { border-color: var(--xmas-gold, #f5c542); box-shadow: 0 0 60px rgba(245, 197, 66, 0.22); }
+.deal-card.is-christmas .deal-badge { background: #e0464b; color: #fff; box-shadow: 0 0 0 4px rgba(245, 197, 66, 0.55); }
+@media (prefers-reduced-motion: reduce) { .snowflake { display: none; } html.season-christmas .hero-mark .halo { animation: none; } }

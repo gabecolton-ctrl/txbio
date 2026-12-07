@@ -6,9 +6,10 @@
 // Already confirmed: the short branded intro, once per browser session.
 (function () {
   // Seasonal look, by date in Dallas (preview any time with ?season=halloween,
-  // ?season=thanksgiving, ?season=blackfriday, ?season=off, or ?season=auto to
+  // ?season=thanksgiving, ?season=blackfriday, ?season=christmas, ?season=off, or ?season=auto to
   // go back to the date). Sets a class on <html> before anything paints.
   //   Halloween Oct 24–31 · Thanksgiving Nov 1–26 · Black Friday–Cyber Monday Nov 27–30
+  //   Christmas Dec 1–26
   try {
     var q = (location.search.match(/[?&]season=([a-z]+)/) || [])[1];
     if (q) sessionStorage.setItem('txbio_season', q);
@@ -18,7 +19,8 @@
       : forced && forced !== 'auto' ? forced
       : md >= '10-24' && md <= '10-31' ? 'halloween'
       : md >= '11-01' && md <= '11-26' ? 'thanksgiving'
-      : md >= '11-27' && md <= '11-30' ? 'blackfriday' : '';
+      : md >= '11-27' && md <= '11-30' ? 'blackfriday'
+      : md >= '12-01' && md <= '12-26' ? 'christmas' : '';
     if (season && season !== 'off') document.documentElement.classList.add('season-' + season);
     // Black Friday keeps the autumn look (leaves), with its own code.
     if (season === 'blackfriday') document.documentElement.classList.add('season-autumn');
