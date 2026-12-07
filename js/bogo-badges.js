@@ -49,6 +49,8 @@
     chip.setAttribute('aria-pressed', 'false');
     chip.textContent = 'Buy one, get one (' + count + ')';
     nav.insertBefore(chip, nav.firstChild);
+    // services.html?bogo=1 (the home page star's pop-up) opens with the filter on.
+    if (/[?&]bogo=1/.test(location.search)) setTimeout(function () { chip.click(); }, 50);
     chip.addEventListener('click', function () {
       var on = chip.getAttribute('aria-pressed') !== 'true';
       chip.setAttribute('aria-pressed', on ? 'true' : 'false');

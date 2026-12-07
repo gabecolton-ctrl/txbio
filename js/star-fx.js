@@ -84,7 +84,7 @@
 
   function seasonNow() {
     var c = document.documentElement.classList;
-    return c.contains('season-halloween') ? 'halloween' : c.contains('season-blackfriday') ? 'blackfriday' : c.contains('season-thanksgiving') ? 'thanksgiving' : '';
+    return c.contains('season-halloween') ? 'halloween' : c.contains('season-blackfriday') ? 'blackfriday' : c.contains('season-thanksgiving') ? 'thanksgiving' : c.contains('season-christmas') ? 'christmas' : '';
   }
 
   // ---------- Seasonal easter eggs: tap the star 3 times quickly ----------
@@ -231,6 +231,23 @@
   }
 
   // Halloween: a few bats fluttering around the star.
+  // Christmas: snow drifting down behind the star.
+  function addSnow(host) {
+    if (host.classList.contains('has-snow')) return;
+    host.classList.add('has-snow');
+    for (var i = 0; i < 22; i++) {
+      var f = document.createElement('span');
+      f.className = 'snowflake';
+      var size = 3 + Math.random() * 5;
+      f.style.width = f.style.height = size.toFixed(1) + 'px';
+      f.style.left = (Math.random() * 100).toFixed(1) + '%';
+      f.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+      f.style.animationDuration = (7 + Math.random() * 8).toFixed(1) + 's, ' + (2.5 + Math.random() * 3).toFixed(1) + 's';
+      f.style.animationDelay = (-Math.random() * 15).toFixed(1) + 's, ' + (-Math.random() * 3).toFixed(1) + 's';
+      host.appendChild(f);
+    }
+  }
+
   function addBats(host) {
     var BAT = '<svg viewBox="0 0 64 32" aria-hidden="true"><g class="bat-body"><path class="wing wing-l" d="M32 14 C26 4 14 2 2 8 C8 10 10 14 9 18 C14 15 18 17 20 21 C23 17 28 16 32 18Z"/>' +
       '<path class="wing wing-r" d="M32 14 C38 4 50 2 62 8 C56 10 54 14 55 18 C50 15 46 17 44 21 C41 17 36 16 32 18Z"/>' +
@@ -254,6 +271,9 @@
       if (svg && document.documentElement.classList.contains('season-halloween') && motionOk) {
         setTimeout(function () { if (!svg.parentNode.classList.contains('has-bats')) addBats(svg.parentNode); }, 500);
       }
+      if (svg && document.documentElement.classList.contains('season-christmas') && motionOk) {
+        setTimeout(function () { addSnow(svg.parentNode); }, 400);
+      }
       if (svg && document.documentElement.classList.contains('season-autumn') && motionOk) {
         setTimeout(function () { addLeaves(svg.parentNode); }, 400);
       }
@@ -265,16 +285,32 @@
   // season, two or more quick taps are left to the egg. Works with reduced
   // motion too (no wiggle, just the pop-up).
   var DEAL_URL = 'products/r-3.html';
+  // The pop-up's offer: Christmas is every GLP; otherwise the R-3 deal.
+  function dealCopy() {
+    if (seasonNow() === 'christmas') return {
+      badge: '<span>BUY 1</span><strong>GET 1</strong><span>FREE</span>',
+      title: 'Christmas deal: every GLP is buy one, get one free',
+      text: 'R-3, tirzepatide, semaglutide and the GLP blends. Add two of the same vial and the second one is free. It comes off automatically at checkout, no code needed.',
+      url: 'services.html?bogo=1', button: 'Shop the GLPs', christmas: true
+    };
+    return {
+      badge: '<span>BUY 1</span><strong>GET 1</strong><span>FREE</span>',
+      title: 'R-3 (Reta) is buy one, get one free',
+      text: 'Add two to your cart and the second one is free. It comes off automatically at checkout, no code needed.',
+      url: DEAL_URL, button: 'Shop R-3'
+    };
+  }
   function dealPopup() {
     if (document.getElementById('deal-pop')) return;
     var box = document.createElement('div');
     box.id = 'deal-pop';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'deal-title');
-    box.innerHTML = '<div class="deal-card">' +
-      '<div class="deal-badge" aria-hidden="true"><span>BUY 1</span><strong>GET 1</strong><span>FREE</span></div>' +
-      '<h2 id="deal-title">R-3 (Reta) is buy one, get one free</h2>' +
-      '<p>Add two to your cart and the second one is free. It comes off automatically at checkout, no code needed.</p>' +
-      '<div class="deal-actions"><a href="' + DEAL_URL + '" class="btn" id="deal-shop">Shop R-3</a>' +
+    var d = dealCopy();
+    box.innerHTML = '<div class="deal-card' + (d.christmas ? ' is-christmas' : '') + '">' +
+      '<div class="deal-badge" aria-hidden="true">' + d.badge + '</div>' +
+      '<h2 id="deal-title">' + d.title + '</h2>' +
+      '<p>' + d.text + '</p>' +
+      '<div class="deal-actions"><a href="' + d.url + '" class="btn" id="deal-shop">' + d.button + '</a>' +
       '<button type="button" class="deal-close" id="deal-close">Maybe later</button></div>' +
       '</div>';
     document.body.appendChild(box);
@@ -296,9 +332,10 @@
     svg.classList.add('is-deal-link');
     svg.setAttribute('role', 'button');
     svg.setAttribute('tabindex', '0');
-    svg.setAttribute('aria-label', 'Buy one, get one R-3');
+    var label = seasonNow() === 'christmas' ? 'Christmas deal: buy one, get one GLPs' : 'Buy one, get one R-3';
+    svg.setAttribute('aria-label', label);
     var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = 'Buy one, get one R-3';
+    title.textContent = label;
     svg.insertBefore(title, svg.firstChild);
     var taps = 0, timer = null;
     svg.addEventListener('click', function () {
