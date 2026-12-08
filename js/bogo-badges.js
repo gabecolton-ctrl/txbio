@@ -14,8 +14,9 @@
   function badge() {
     var b = document.createElement('span');
     b.className = 'bogo-badge';
-    b.textContent = 'BOGO';
-    b.title = 'Buy one, get one free';
+    var pct = Bogo.percentFor(window.Sites ? Sites.current() : 'main');
+    b.textContent = pct >= 100 ? 'BOGO' : 'BOGO ' + pct + '%';
+    b.title = Bogo.offerText();
     return b;
   }
 
@@ -34,7 +35,7 @@
       if (price && !card.querySelector('.bogo-card-note')) {
         var note = document.createElement('p');
         note.className = 'bogo-card-note';
-        note.textContent = 'Buy one, get one free';
+        note.textContent = Bogo.offerText();
         price.parentNode.insertBefore(note, price.nextSibling);
       }
     });
@@ -47,7 +48,7 @@
     chip.type = 'button';
     chip.className = 'category-nav-link bogo-filter';
     chip.setAttribute('aria-pressed', 'false');
-    chip.textContent = 'Buy one, get one (' + count + ')';
+    chip.textContent = Bogo.offerText().replace(/^Buy one, get one free$/, 'Buy one, get one') + ' (' + count + ')';
     nav.insertBefore(chip, nav.firstChild);
     // services.html?bogo=1 (the home page star's pop-up) opens with the filter on.
     if (/[?&]bogo=1/.test(location.search)) setTimeout(function () { chip.click(); }, 50);
@@ -71,9 +72,10 @@
     if (subtitle && !document.querySelector('.bogo-product-note')) {
       var note = document.createElement('p');
       note.className = 'bogo-product-note';
-      note.innerHTML = '<strong>Buy one, get one free.</strong> Add 2 single vials of the same ' +
+      var pct = Bogo.percentFor(window.Sites ? Sites.current() : 'main');
+      note.innerHTML = '<strong>' + Bogo.offerText() + '.</strong> Add 2 single vials of the same ' +
         (document.getElementById('dose-select') ? 'dose' : 'product') +
-        ' and one is free at checkout. Doesn’t apply to cases.';
+        (pct >= 100 ? ' and one is free at checkout.' : ' and the second is ' + pct + '% off at checkout.') + ' Doesn’t apply to cases.';
       subtitle.parentNode.insertBefore(note, subtitle.nextSibling);
     }
   }

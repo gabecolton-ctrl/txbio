@@ -1699,3 +1699,4 @@ html.season-christmas header .logo-icon { filter: hue-rotate(-120deg) saturate(1
 .deal-card.is-christmas { border-color: var(--xmas-gold, #f5c542); box-shadow: 0 0 60px rgba(245, 197, 66, 0.22); }
 .deal-card.is-christmas .deal-badge { background: #e0464b; color: #fff; box-shadow: 0 0 0 4px rgba(245, 197, 66, 0.55); }
 @media (prefers-reduced-motion: reduce) { .snowflake { display: none; } html.season-christmas .hero-mark .halo { animation: none; } }
+.bogo-store-box { border: 1px solid var(--line, rgba(255,255,255,0.12)); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 22px; }
