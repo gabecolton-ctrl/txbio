@@ -104,9 +104,10 @@ var OrderEdit = (function () {
     return Promise.all([
       PB.defaults(),
       db.collection('settings').doc('pricing').get().catch(function () { return null; }),
-      window.Bogo ? Bogo.getEligibleSlugs().catch(function () { return null; }) : Promise.resolve(null)
+      window.Bogo ? Bogo.getStoreConfig().catch(function () { return null; }) : Promise.resolve(null),
+      window.Bogo ? firebase.firestore().collection('bogoProducts').where('active', '==', true).get().then(function (s) { return s.docs.map(function (d) { return d.id; }).filter(function (id) { return id !== '_store'; }); }).catch(function () { return null; }) : Promise.resolve(null)
     ]).then(function (r) {
-      data = { catalog: r[0], settings: r[1] && r[1].exists ? r[1].data() : null, bogoSlugs: r[2] };
+      data = { catalog: r[0], settings: r[1] && r[1].exists ? r[1].data() : null, bogoCfg: r[2], bogoSlugs: r[3] };
       return data;
     });
   }
@@ -131,7 +132,8 @@ var OrderEdit = (function () {
       var units = unitsFor(order.site === 'budget' ? 'budget' : 'main');
       var items = (order.items || []).map(function (it) { return Object.assign({}, it); });
       function totals() {
-        return recalc(order, items.filter(function (it) { return it.qty > 0; }), { settings: data.settings, bogoSlugs: data.bogoSlugs, calcBogo: window.Bogo && Bogo.calculateDiscount });
+        return recalc(order, items.filter(function (it) { return it.qty > 0; }), { settings: data.settings, bogoSlugs: data.bogoSlugs && Bogo.percentFor(order.site === 'budget' ? 'budget' : 'main', data.bogoCfg) > 0 ? data.bogoSlugs : (data.bogoSlugs ? [] : null),
+          calcBogo: window.Bogo && function (its, slugs) { return Bogo.calculateDiscount(its, slugs, Bogo.percentFor(order.site === 'budget' ? 'budget' : 'main', data.bogoCfg)); } });
       }
       function totalsRows() {
         var t = totals();

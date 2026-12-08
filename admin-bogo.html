@@ -29,7 +29,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b1210">
-<link rel="stylesheet" href="css/style.css?v=202612070506">
+<link rel="stylesheet" href="css/style.css?v=202612072214">
 <!-- seo:start -->
 <meta name="robots" content="noindex">
 <!-- seo:end -->
@@ -39,8 +39,8 @@
   <img src="images/logo-icon.png" alt="TXBioResearch">
   <div class="splash-wordmark">Texas Advanced BioResearch</div>
 </div>
-<script src="js/sites.js?v=202612070506"></script>
-<script src="js/splash.js?v=202612070506"></script>
+<script src="js/sites.js?v=202612072214"></script>
+<script src="js/splash.js?v=202612072214"></script>
 <script>
   if (sessionStorage.getItem('txbio_splash_shown')) {
     document.write('<style>#splash-screen{display:none!important}</style>');
@@ -121,7 +121,7 @@
 <main id="gated-content" style="display:none;">
   <section class="page-head">
     <h1>BOGO Products</h1>
-    <p class="lead">Toggle which products are eligible for automatic buy-one-get-one-free pricing. This applies at checkout with no promo code needed &mdash; every second unit of an eligible product is free (qty 2 = 1 free, qty 4 = 2 free, etc.).</p>
+    <p class="lead">Toggle which products are eligible for automatic buy-one-get-one pricing (free on TXBio, a percent off on TexasBench). This applies at checkout with no promo code needed &mdash; every second unit of an eligible product is free (qty 2 = 1 free, qty 4 = 2 free, etc.).</p>
   </section>
 
   <div id="admin-denied" class="notice" style="display:none;">
@@ -130,6 +130,16 @@
   </div>
 
   <div id="admin-content" style="display:none;">
+    <section class="bogo-store-box">
+      <h2 style="margin:0 0 6px;">TexasBench</h2>
+      <p class="section-note" style="margin:0 0 12px;">TexasBench uses the same product list, but its second unit is a percent off instead of free. TXBio's second unit is always free. Set 0 to turn buy-one-get-one off on TexasBench.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <label for="bogo-budget-pct" style="margin:0;">Second unit off</label>
+        <input type="number" id="bogo-budget-pct" min="0" max="100" step="5" style="width:90px; margin:0;"> <span>%</span>
+        <button type="button" class="btn" id="bogo-budget-save" style="margin:0;">Save</button>
+        <span id="bogo-budget-msg" style="color:var(--mint-dark); font-weight:600;"></span>
+      </div>
+    </section>
     <section>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
         <input type="text" id="bogo-search-input" placeholder="Search products" style="flex:1; min-width:220px; margin-bottom:0;">
@@ -181,17 +191,17 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=202612070506"></script>
-<script src="js/paused.js?v=202612070506"></script>
-<script src="js/cart.js?v=202612070506"></script>
-<script src="js/price-book.js?v=202612070506"></script>
-<script src="js/bogo.js?v=202612070506"></script>
-<script src="js/staff.js?v=202612070506"></script>
-<script src="js/nav-auth.js?v=202612070506"></script>
-<script src="js/profile-gate.js?v=202612070506"></script>
-<script src="js/auth-guard.js?v=202612070506"></script>
-<script src="js/main.js?v=202612070506"></script>
-<script src="js/nav-toggle.js?v=202612070506"></script>
+<script src="js/firebase-config.js?v=202612072214"></script>
+<script src="js/paused.js?v=202612072214"></script>
+<script src="js/cart.js?v=202612072214"></script>
+<script src="js/price-book.js?v=202612072214"></script>
+<script src="js/bogo.js?v=202612072214"></script>
+<script src="js/staff.js?v=202612072214"></script>
+<script src="js/nav-auth.js?v=202612072214"></script>
+<script src="js/profile-gate.js?v=202612072214"></script>
+<script src="js/auth-guard.js?v=202612072214"></script>
+<script src="js/main.js?v=202612072214"></script>
+<script src="js/nav-toggle.js?v=202612072214"></script>
 <script>
   var ADMIN_EMAIL = 'gabecolton@gmail.com';
   var allProducts = [
@@ -268,6 +278,17 @@
     }
     document.getElementById('admin-content').style.display = 'block';
     loadBogoTable();
+    var pctEl = document.getElementById('bogo-budget-pct');
+    var msg = document.getElementById('bogo-budget-msg');
+    Bogo.getStoreConfig().then(function (cfg) { pctEl.value = cfg.budgetPercent; });
+    document.getElementById('bogo-budget-save').addEventListener('click', function () {
+      var v = Math.round(Number(pctEl.value));
+      if (!(v >= 0 && v <= 100)) { msg.textContent = 'Enter 0 to 100.'; return; }
+      msg.textContent = 'Saving…';
+      Bogo.setBudgetPercent(v).then(function () {
+        msg.textContent = v === 0 ? 'Saved: buy-one-get-one is off on TexasBench.' : 'Saved: TexasBench second unit ' + v + '% off.';
+      }).catch(function (e) { msg.textContent = 'Could not save: ' + e.message; });
+    });
   });
 
   function loadBogoTable() {
